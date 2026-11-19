@@ -24,7 +24,6 @@ import { VehiclesModule } from './vehicles/vehicles.module.js';
     AuthModule,
     VehiclesModule,
   ],
-
   controllers: [AppController],
   providers: [AppService],
 })
