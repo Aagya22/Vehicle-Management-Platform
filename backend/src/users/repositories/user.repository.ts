@@ -28,4 +28,27 @@ export class UsersRepository {
     const user = this.repository.create(userData);
     return this.repository.save(user);
   }
+
+  async findByResetPasswordToken(
+    token: string,
+  ): Promise<User | null> {
+    return this.repository
+      .createQueryBuilder('user')
+      .addSelect('user.resetPasswordToken')
+      .addSelect('user.resetPasswordExpires')
+      .where('user.resetPasswordToken = :token', { token })
+      .getOne();
+  }
+
+  async update(
+    user: User,
+    userData: Partial<User>,
+  ): Promise<User> {
+    const updatedUser = this.repository.merge(user, userData);
+    return this.repository.save(updatedUser);
+  }
+
+  async deleteById(id: string): Promise<void> {
+    await this.repository.delete(id);
+  }
 }

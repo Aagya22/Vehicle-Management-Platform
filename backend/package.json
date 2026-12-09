@@ -13,7 +13,8 @@
     "migration:run": "tsx ./node_modules/typeorm/cli.js migration:run",
     "migration:revert": "tsx ./node_modules/typeorm/cli.js migration:revert",
     "migration:show": "tsx ./node_modules/typeorm/cli.js migration:show",
-    "seed:vehicles": "tsx src/database/seeds/vehicles.seed.ts"
+    "seed:vehicles": "tsx src/database/seeds/vehicles.seed.ts",
+    "test:roles": "node --import tsx --test src/auth/guards/roles.guard.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.3.3",
@@ -29,6 +30,7 @@
     "cloudinary": "^2.11.0",
     "dotenv": "^18.0.10",
     "multer": "^2.5.0",
+    "nodemailer": "^10.6.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
@@ -46,6 +48,7 @@
     "@types/morgan": "^1.9.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.6",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
