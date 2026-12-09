@@ -15,15 +15,15 @@ import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'crypto';
 import nodemailer from 'nodemailer';
 
-import { UsersService } from '../../users/services/users.services.js';
-import { RefreshTokensRepository } from '../repositories/refresh-token.repository.js';
-import { RefreshToken } from '../entities/refresh-token.entity.js';
-import { RegisterDto } from '../dto/register.dto.js';
-import { LoginDto } from '../dto/login.dto.js';
-import { ForgotPasswordDto } from '../dto/forgot-password.dto.js';
-import { ResetPasswordDto } from '../dto/reset-password.dto.js';
-import { ChangePasswordDto } from '../dto/change-password.dto.js';
-import { DeleteAccountDto } from '../dto/delete-account.dto.js';
+import { UsersService } from '../users/users.services.js';
+import { RefreshTokensRepository } from './repositories/refresh-token.repository.js';
+import { RefreshToken } from './entities/refresh-token.entity.js';
+import { RegisterDto } from './dto/register.dto.js';
+import { LoginDto } from './dto/login.dto.js';
+import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { DeleteAccountDto } from './dto/delete-account.dto.js';
 
 @Injectable()
 export class AuthService {

@@ -6,7 +6,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { getDatabaseConfig } from './config/database.config.js';
 
-import { AuthModule } from './auth/module/auth.module.js';
+import { AuthModule } from './auth/auth.module.js';
 import { VehiclesModule } from './vehicles/vehicles.module.js';
 
 @Module({

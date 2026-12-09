@@ -12,15 +12,15 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 
-import { AuthService } from '../services/auth.service.js';
-import { RegisterDto } from '../dto/register.dto.js';
-import { LoginDto } from '../dto/login.dto.js';
-import { RefreshTokenDto } from '../dto/refresh-token.dto.js';
-import { ForgotPasswordDto } from '../dto/forgot-password.dto.js';
-import { ResetPasswordDto } from '../dto/reset-password.dto.js';
-import { ChangePasswordDto } from '../dto/change-password.dto.js';
-import { DeleteAccountDto } from '../dto/delete-account.dto.js';
-import { JwtAuthGuard } from '../guards/jwt-auth.guard.js';
+import { AuthService } from './auth.service.js';
+import { RegisterDto } from './dto/register.dto.js';
+import { LoginDto } from './dto/login.dto.js';
+import { RefreshTokenDto } from './dto/refresh-token.dto.js';
+import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { DeleteAccountDto } from './dto/delete-account.dto.js';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 
 type AuthenticatedRequest = Request & {
   user: { sub: string; email?: string };
