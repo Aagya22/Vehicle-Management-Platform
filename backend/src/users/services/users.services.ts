@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 
 import { UsersRepository } from '../repositories/user.repository.js';
@@ -20,5 +19,19 @@ export class UsersService {
 
   create(userData: Partial<User>): Promise<User> {
     return this.usersRepository.create(userData);
+  }
+
+  // Password management (Nirjal)
+
+  findByResetPasswordToken(token: string): Promise<User | null> {
+    return this.usersRepository.findByResetPasswordToken(token);
+  }
+
+  update(user: User, userData: Partial<User>): Promise<User> {
+    return this.usersRepository.update(user, userData);
+  }
+
+  deleteById(id: string): Promise<void> {
+    return this.usersRepository.deleteById(id);
   }
 }

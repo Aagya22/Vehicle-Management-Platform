@@ -1,11 +1,14 @@
-
 import {
   Body,
   Controller,
-  Post,
+  Delete,
   Get,
-  UseGuards,
+  HttpCode,
+  HttpStatus,
+  Patch,
+  Post,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import type { Request } from 'express';
 
@@ -13,11 +16,23 @@ import { AuthService } from '../services/auth.service.js';
 import { RegisterDto } from '../dto/register.dto.js';
 import { LoginDto } from '../dto/login.dto.js';
 import { RefreshTokenDto } from '../dto/refresh-token.dto.js';
+import { ForgotPasswordDto } from '../dto/forgot-password.dto.js';
+import { ResetPasswordDto } from '../dto/reset-password.dto.js';
+import { ChangePasswordDto } from '../dto/change-password.dto.js';
+import { DeleteAccountDto } from '../dto/delete-account.dto.js';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard.js';
+
+type AuthenticatedRequest = Request & {
+  user: { sub: string; email?: string };
+};
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  // ==========================================
+  // Existing endpoints (Aagya) - unchanged
+  // ==========================================
 
   // POST /auth/register
   @Post('register')
@@ -31,27 +46,68 @@ export class AuthController {
     return this.authService.login(loginDto);
   }
 
-  // POST/auth/refresh
+  // POST /auth/refresh
   @Post('refresh')
   refresh(@Body() refreshTokenDto: RefreshTokenDto) {
     return this.authService.refresh(refreshTokenDto.refreshToken);
   }
 
-  // POST/auth/logout
+  // POST /auth/logout
   @Post('logout')
   logout(@Body() refreshTokenDto: RefreshTokenDto) {
     return this.authService.logout(refreshTokenDto.refreshToken);
   }
 
-  // GET/auth/me
+  // GET /auth/me
   @UseGuards(JwtAuthGuard)
   @Get('me')
-  getProfile(@Req() request: Request & {
-    user: { sub: string; email: string };
-  }) {
+  getProfile(
+    @Req()
+    request: Request & {
+      user: { sub: string; email: string };
+    },
+  ) {
     return {
       message: 'Authenticated successfully',
       user: request.user,
     };
+  }
+
+  // ==========================================
+  // Password management (Nirjal)
+  // ==========================================
+
+  // POST /auth/forgot-password
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(dto);
+  }
+
+  // POST /auth/reset-password
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto);
+  }
+
+  // PATCH /auth/change-password
+  @Patch('change-password')
+  @UseGuards(JwtAuthGuard)
+  changePassword(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    return this.authService.changePassword(req.user.sub, dto);
+  }
+
+  // DELETE /auth/account
+  @Delete('account')
+  @UseGuards(JwtAuthGuard)
+  deleteAccount(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: DeleteAccountDto,
+  ) {
+    return this.authService.deleteAccount(req.user.sub, dto);
   }
 }
