@@ -1,18 +1,21 @@
-
 import {
     Injectable,
     InternalServerErrorException,
     BadRequestException,
+    NotFoundException,
+    ForbiddenException,
+    ConflictException,
 } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { Vehicle } from './entities/vehicle.entity.js';
+import { Vehicle, VehicleStatus } from './entities/vehicle.entity.js';
 import { VehicleImage } from './entities/vehicle-image.entity.js';
 
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { CreateVehicleDto } from './dto/request/create-vehicle.dto.js';
+import { UpdateVehicleDto } from './dto/request/update-vehicle.dto.js';
 
 import type { VehicleResponseDto } from './dto/response/vehicle-response.dto.js';
 import type { VehicleListResponseDto } from './dto/response/vehicle-list-response.dto.js';
@@ -34,6 +37,61 @@ export class VehiclesService {
         limit: number,
     ): Promise<VehicleListResponseDto> {
         const [vehicles, total] = await this.vehicleRepository.findAndCount({
+            where: {
+                isActive: true,
+                status: VehicleStatus.APPROVED,
+            },
+            relations: {
+                images: true,
+            },
+            skip: (page - 1) * limit,
+            take: limit,
+            order: {
+                createdAt: 'DESC',
+                vehicleCode: 'ASC',
+            },
+        });
+
+        return {
+            data: vehicles.map((vehicle) =>
+                this.toVehicleResponse(vehicle),
+            ),
+            meta: {
+                total,
+                page,
+                limit,
+                totalPages: Math.ceil(total / limit),
+            },
+        };
+    }
+
+    async findOne(id: string): Promise<VehicleResponseDto> {
+        const vehicle = await this.vehicleRepository.findOne({
+            where: {
+                id,
+                isActive: true,
+            },
+            relations: {
+                images: true,
+            },
+        });
+
+        if (!vehicle) {
+            throw new NotFoundException('Vehicle not found');
+        }
+
+        return this.toVehicleResponse(vehicle);
+    }
+
+    async findMyVehicles(
+        ownerId: string,
+        page: number,
+        limit: number,
+    ): Promise<VehicleListResponseDto> {
+        const [vehicles, total] = await this.vehicleRepository.findAndCount({
+            where: {
+                ownerId,
+            },
             relations: {
                 images: true,
             },
@@ -61,11 +119,22 @@ export class VehiclesService {
     async create(
         createVehicleDto: CreateVehicleDto,
         files: Express.Multer.File[],
+        ownerId: string,
     ): Promise<VehicleResponseDto> {
         if (!files || files.length === 0) {
             throw new BadRequestException(
                 'At least one vehicle image is required',
             );
+        }
+
+        const existingVehicle = await this.vehicleRepository.findOne({
+            where: {
+                vehicleCode: createVehicleDto.vehicleCode,
+            },
+        });
+
+        if (existingVehicle) {
+            throw new ConflictException('Vehicle code already exists');
         }
 
         const uploadResults = await Promise.all(
@@ -75,8 +144,17 @@ export class VehiclesService {
         );
 
         const vehicle = this.vehicleRepository.create({
-            ...createVehicleDto,
+            vehicleCode: createVehicleDto.vehicleCode,
+            name: createVehicleDto.name,
+            brand: createVehicleDto.brand,
+            model: createVehicleDto.model,
+            vehicleType: createVehicleDto.vehicleType,
+            year: createVehicleDto.year,
+            description: createVehicleDto.description ?? null,
             price: createVehicleDto.price.toString(),
+            status: VehicleStatus.PENDING,
+            isActive: true,
+            ownerId,
         });
 
         const savedVehicle = await this.vehicleRepository.save(vehicle);
@@ -111,9 +189,150 @@ export class VehiclesService {
         return this.toVehicleResponse(createdVehicle);
     }
 
+    async update(
+        id: string,
+        updateVehicleDto: UpdateVehicleDto,
+        ownerId: string,
+    ): Promise<VehicleResponseDto> {
+        const vehicle = await this.vehicleRepository.findOne({
+            where: {
+                id,
+            },
+            relations: {
+                images: true,
+            },
+        });
+
+        if (!vehicle) {
+            throw new NotFoundException('Vehicle not found');
+        }
+
+        if (!vehicle.ownerId || vehicle.ownerId !== ownerId) {
+            throw new ForbiddenException(
+                'You do not have permission to update this vehicle',
+            );
+        }
+
+        if (
+            updateVehicleDto.vehicleCode !== undefined &&
+            updateVehicleDto.vehicleCode !== vehicle.vehicleCode
+        ) {
+            const existingVehicle = await this.vehicleRepository.findOne({
+                where: {
+                    vehicleCode: updateVehicleDto.vehicleCode,
+                },
+            });
+
+            if (existingVehicle) {
+                throw new ConflictException('Vehicle code already exists');
+            }
+
+            vehicle.vehicleCode = updateVehicleDto.vehicleCode;
+        }
+
+        if (updateVehicleDto.name !== undefined) {
+            vehicle.name = updateVehicleDto.name;
+        }
+
+        if (updateVehicleDto.brand !== undefined) {
+            vehicle.brand = updateVehicleDto.brand;
+        }
+
+        if (updateVehicleDto.model !== undefined) {
+            vehicle.model = updateVehicleDto.model;
+        }
+
+        if (updateVehicleDto.vehicleType !== undefined) {
+            vehicle.vehicleType = updateVehicleDto.vehicleType;
+        }
+
+        if (updateVehicleDto.year !== undefined) {
+            vehicle.year = updateVehicleDto.year;
+        }
+
+        if (updateVehicleDto.description !== undefined) {
+            vehicle.description = updateVehicleDto.description;
+        }
+
+        if (updateVehicleDto.price !== undefined) {
+            vehicle.price = updateVehicleDto.price.toString();
+        }
+
+        if (updateVehicleDto.isActive !== undefined) {
+            vehicle.isActive = updateVehicleDto.isActive;
+        }
+
+        await this.vehicleRepository.save(vehicle);
+
+        const updatedVehicle = await this.vehicleRepository.findOne({
+            where: {
+                id: vehicle.id,
+            },
+            relations: {
+                images: true,
+            },
+        });
+
+        if (!updatedVehicle) {
+            throw new InternalServerErrorException(
+                'Vehicle was updated but could not be retrieved',
+            );
+        }
+
+        return this.toVehicleResponse(updatedVehicle);
+    }
+
+    async deactivate(
+        id: string,
+        ownerId: string,
+    ): Promise<VehicleResponseDto> {
+        const vehicle = await this.vehicleRepository.findOne({
+            where: {
+                id,
+            },
+            relations: {
+                images: true,
+            },
+        });
+
+        if (!vehicle) {
+            throw new NotFoundException('Vehicle not found');
+        }
+
+        if (!vehicle.ownerId || vehicle.ownerId !== ownerId) {
+            throw new ForbiddenException(
+                'You do not have permission to deactivate this vehicle',
+            );
+        }
+
+        vehicle.isActive = false;
+        await this.vehicleRepository.save(vehicle);
+
+        const deactivatedVehicle = await this.vehicleRepository.findOne({
+            where: {
+                id: vehicle.id,
+            },
+            relations: {
+                images: true,
+            },
+        });
+
+        if (!deactivatedVehicle) {
+            throw new InternalServerErrorException(
+                'Vehicle was deactivated but could not be retrieved',
+            );
+        }
+
+        return this.toVehicleResponse(deactivatedVehicle);
+    }
+
     private toVehicleResponse(
         vehicle: Vehicle,
     ): VehicleResponseDto {
+        const sortedImages = [...(vehicle.images ?? [])].sort(
+            (a, b) => a.displayOrder - b.displayOrder,
+        );
+
         return {
             id: vehicle.id,
             vehicleCode: vehicle.vehicleCode,
@@ -124,15 +343,16 @@ export class VehiclesService {
             year: vehicle.year,
             description: vehicle.description,
             price: vehicle.price,
-
-            images: vehicle.images.map((image) => ({
+            status: vehicle.status,
+            isActive: vehicle.isActive,
+            ownerId: vehicle.ownerId,
+            images: sortedImages.map((image) => ({
                 id: image.id,
                 imageUrl: image.imageUrl,
                 isPrimary: image.isPrimary,
                 displayOrder: image.displayOrder,
                 createdAt: image.createdAt,
             })),
-
             createdAt: vehicle.createdAt,
             updatedAt: vehicle.updatedAt,
         };

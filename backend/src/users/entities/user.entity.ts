@@ -10,19 +10,21 @@ import {
 
 import type { Relation } from 'typeorm';
 import { RefreshToken } from '../../auth/entities/refresh-token.entity.js';
+import { Vehicle } from '../../vehicles/entities/vehicle.entity.js';
+import { Booking } from '../../booking/entities/booking.entity.js';
 
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   fullName: string;
 
-  @Column({ unique: true })
+  @Column({ type: 'varchar', unique: true })
   email: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   passwordHash: string;
 
   @CreateDateColumn()
@@ -36,4 +38,16 @@ export class User {
     (refreshToken) => refreshToken.user,
   )
   refreshTokens: Relation<RefreshToken[]>;
+
+  @OneToMany(
+    () => Vehicle,
+    (vehicle) => vehicle.owner,
+  )
+  vehicles: Relation<Vehicle[]>;
+
+  @OneToMany(
+    () => Booking,
+    (booking) => booking.customer,
+  )
+  bookings: Relation<Booking[]>;
 }

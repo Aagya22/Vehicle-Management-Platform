@@ -14,10 +14,10 @@ export class RefreshToken {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true })
+  @Column({ type: 'varchar', unique: true })
   tokenHash: string;
 
-  @Column()
+  @Column({ type: 'timestamp' })
   expiresAt: Date;
 
   @Column({ type: 'timestamp', nullable: true })

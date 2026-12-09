@@ -1,8 +1,7 @@
-
 import { Injectable } from '@nestjs/common';
 
-import { UsersRepository } from '../repositories/user.repository.js';
-import { User } from '../entities/user.entity.js';
+import { UsersRepository } from './repositories/user.repository.js';
+import { User } from './entities/user.entity.js';
 
 @Injectable()
 export class UsersService {

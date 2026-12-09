@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   ConflictException,
@@ -10,10 +9,10 @@ import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import { createHash } from 'crypto';
 
-import { UsersService } from '../../users/services/users.services.js';
-import { RefreshTokensRepository } from '../repositories/refresh-token.repository.js';
-import { RegisterDto } from '../dto/register.dto.js';
-import { LoginDto } from '../dto/login.dto.js';
+import { UsersService } from '../users/users.service.js';
+import { RefreshTokensRepository } from './repositories/refresh-token.repository.js';
+import { RegisterDto } from './dto/register.dto.js';
+import { LoginDto } from './dto/login.dto.js';
 
 @Injectable()
 export class AuthService {
