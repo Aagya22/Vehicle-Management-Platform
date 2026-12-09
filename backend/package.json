@@ -1,4 +1,3 @@
-
 {
   "name": "backend",
   "version": "1.0.0",
@@ -14,7 +13,8 @@
     "migration:run": "tsx ./node_modules/typeorm/cli.js migration:run",
     "migration:revert": "tsx ./node_modules/typeorm/cli.js migration:revert",
     "migration:show": "tsx ./node_modules/typeorm/cli.js migration:show",
-    "seed:vehicles": "tsx src/database/seeds/vehicles.seed.ts"
+    "seed:vehicles": "tsx src/database/seeds/vehicles.seed.ts",
+    "test:roles": "node --import tsx --test src/auth/guards/roles.guard.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.3.3",

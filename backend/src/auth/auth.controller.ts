@@ -21,6 +21,9 @@ import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { DeleteAccountDto } from './dto/delete-account.dto.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { RolesGuard } from './guards/roles.guard.js';
+import { Roles } from './decorators/roles.decorator.js';
+import { UserRole } from '../users/enums/user-role.enum.js';
 
 type AuthenticatedRequest = Request & {
   user: { sub: string; email?: string };
@@ -71,6 +74,26 @@ export class AuthController {
       message: 'Authenticated successfully',
       user: request.user,
     };
+  }
+
+  // ==========================================
+  // Role-protected routes (RBAC)
+  // ==========================================
+
+  // GET /auth/admin-check (admin only)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @Get('admin-check')
+  adminCheck() {
+    return { message: 'Admin access granted' };
+  }
+
+  // GET /auth/owner-check (owner or admin)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  @Get('owner-check')
+  ownerCheck() {
+    return { message: 'Owner or admin access granted' };
   }
 
   // ==========================================
