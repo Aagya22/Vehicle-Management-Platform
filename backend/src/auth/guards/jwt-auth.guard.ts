@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   CanActivate,
@@ -10,9 +9,12 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 
-interface JwtPayload {
+import { UserRole } from '../../users/enums/user-role.enum.js';
+
+export interface JwtPayload {
   sub: string;
   email?: string;
+  role?: UserRole;
 }
 
 type AuthenticatedRequest = Request & {

@@ -8,8 +8,8 @@ import { AuthController } from './auth.controller.js';
 import { RefreshToken } from './entities/refresh-token.entity.js';
 import { UsersModule } from '../users/users.module.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { RolesGuard } from './guards/roles.guard.js';
 import { RefreshTokensRepository } from './repositories/refresh-token.repository.js';
-
 
 @Module({
   imports: [
@@ -22,7 +22,8 @@ import { RefreshTokensRepository } from './repositories/refresh-token.repository
     AuthService,
     RefreshTokensRepository,
     JwtAuthGuard,
+    RolesGuard,
   ],
-  exports: [AuthService, JwtAuthGuard],
+  exports: [AuthService, JwtAuthGuard, RolesGuard],
 })
 export class AuthModule {}

@@ -20,6 +20,7 @@ import { RefreshTokensRepository } from './repositories/refresh-token.repository
 import { RefreshToken } from './entities/refresh-token.entity.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { UserRole } from '../users/enums/user-role.enum.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
@@ -60,11 +61,12 @@ export class AuthService {
   // Existing code (Aagya) - unchanged
   // ==========================================
 
-  // Generate access and refresh tokens
+  // Generate access and refresh tokens (role is included in both)
   private async generateTokens(user: {
     id: string;
     email: string;
     fullName: string;
+    role: UserRole;
   }) {
     const accessSecret =
       this.configService.getOrThrow<string>('JWT_ACCESS_SECRET');
@@ -78,27 +80,21 @@ export class AuthService {
     const refreshExpiresIn =
       this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ?? '7d';
 
-    const accessToken = await this.jwtService.signAsync(
-      {
-        sub: user.id,
-        email: user.email,
-      },
-      {
-        secret: accessSecret,
-        expiresIn: accessExpiresIn as JwtSignOptions['expiresIn'],
-      },
-    );
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    };
 
-    const refreshToken = await this.jwtService.signAsync(
-      {
-        sub: user.id,
-        email: user.email,
-      },
-      {
-        secret: refreshSecret,
-        expiresIn: refreshExpiresIn as JwtSignOptions['expiresIn'],
-      },
-    );
+    const accessToken = await this.jwtService.signAsync(payload, {
+      secret: accessSecret,
+      expiresIn: accessExpiresIn as JwtSignOptions['expiresIn'],
+    });
+
+    const refreshToken = await this.jwtService.signAsync(payload, {
+      secret: refreshSecret,
+      expiresIn: refreshExpiresIn as JwtSignOptions['expiresIn'],
+    });
 
     const decoded = this.jwtService.decode(refreshToken) as {
       exp?: number;
@@ -132,10 +128,13 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(registerDto.password, 12);
 
+    // Public registration is ALWAYS a customer.
+    // Never read a role from the request.
     const user = await this.usersService.create({
       fullName: registerDto.fullName.trim(),
       email,
       passwordHash,
+      role: UserRole.CUSTOMER,
     });
 
     const tokens = await this.generateTokens(user);
