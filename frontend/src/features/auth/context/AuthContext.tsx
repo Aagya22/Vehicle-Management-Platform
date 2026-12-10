@@ -2,12 +2,14 @@
 import {
   createContext,
   useCallback,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
 
 import { authService } from '../services/auth.services';
+
 import type {
   AuthUser,
   LoginCredentials,
@@ -23,9 +25,9 @@ interface AuthContextType {
   logout: () => Promise<void>;
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined,
-);
+export const AuthContext = createContext<
+  AuthContextType | undefined
+>(undefined);
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -33,29 +35,51 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const login = useCallback(async (credentials: LoginCredentials) => {
-    setIsLoading(true);
+  useEffect(() => {
+    let active = true;
 
-    try {
-      const result = await authService.login(credentials);
-      setUser(result.user);
-    } finally {
-      setIsLoading(false);
-    }
+    const restoreSession = async () => {
+      try {
+        const restoredUser = await authService.restoreSession();
+
+        if (active) {
+          setUser(restoredUser);
+        }
+      } catch {
+        if (active) {
+          setUser(null);
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    restoreSession();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const register = useCallback(async (data: RegisterData) => {
-    setIsLoading(true);
+  const login = useCallback(
+    async (credentials: LoginCredentials) => {
+      const authenticatedUser = await authService.login(credentials);
+      setUser(authenticatedUser);
+    },
+    [],
+  );
 
-    try {
-      const result = await authService.register(data);
-      setUser(result.user);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const register = useCallback(
+    async (data: RegisterData) => {
+      const authenticatedUser = await authService.register(data);
+      setUser(authenticatedUser);
+    },
+    [],
+  );
 
   const logout = useCallback(async () => {
     try {

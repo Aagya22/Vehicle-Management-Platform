@@ -3,7 +3,7 @@ export type UserRole = 'customer' | 'owner' | 'admin';
 
 export interface AuthUser {
   id: string;
-  name: string;
+  fullName: string;
   email: string;
   role: UserRole;
 }
@@ -14,14 +14,37 @@ export interface LoginCredentials {
 }
 
 export interface RegisterData {
-  name: string;
+  fullName: string;
   email: string;
   password: string;
-  role: 'customer' | 'owner';
 }
 
 export interface AuthResponse {
-  user: AuthUser;
+  message: string;
+  user: {
+    id: string;
+    fullName: string;
+    email: string;
+  };
   accessToken: string;
-  refreshToken?: string;
+  refreshToken: string;
+}
+
+export interface CurrentUserResponse {
+  message: string;
+  user: {
+    sub: string;
+    email: string;
+    role: UserRole;
+  };
+}
+
+export interface TokenResponse {
+  message: string;
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface ApiMessageResponse {
+  message: string;
 }
