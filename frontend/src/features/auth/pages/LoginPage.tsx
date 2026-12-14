@@ -1,6 +1,9 @@
 
-import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -17,7 +20,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const { login, user, isAuthenticated, isLoading } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [serverError, setServerError] = useState('');
 
@@ -29,27 +32,26 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
-  if (isLoading) {
-    return <p className="p-6 text-center">Loading...</p>;
-  }
-
-  if (isAuthenticated && user) {
-    return <Navigate to={`/${user.role}/dashboard`} replace />;
-  }
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && user) {
+      router.replace(`/${user.role}/dashboard`);
+    }
+  }, [isLoading, isAuthenticated, user, router]);
 
   const onSubmit = async (data: LoginFormData) => {
     setServerError('');
 
     try {
       await login(data);
+
       const currentUser = JSON.parse(
         sessionStorage.getItem('authUser') || 'null',
       );
 
       if (currentUser?.role) {
-        navigate(`/${currentUser.role}/dashboard`, { replace: true });
+        router.replace(`/${currentUser.role}/dashboard`);
       } else {
-        navigate('/', { replace: true });
+        router.replace('/');
       }
     } catch (error) {
       const axiosError = error as AxiosError<{ message?: string }>;
@@ -60,6 +62,10 @@ export default function LoginPage() {
       );
     }
   };
+
+  if (isLoading || (isAuthenticated && user)) {
+    return <p className="p-6 text-center">Loading...</p>;
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
@@ -109,7 +115,7 @@ export default function LoginPage() {
 
           <div className="text-right">
             <Link
-              to="/forgot-password"
+              href="/forgot-password"
               className="text-sm text-blue-600 hover:underline"
             >
               Forgot password?
@@ -134,7 +140,7 @@ export default function LoginPage() {
         <p className="mt-6 text-center text-sm text-gray-600">
           Don't have an account?{' '}
           <Link
-            to="/register"
+            href="/register"
             className="font-semibold text-blue-600 hover:underline"
           >
             Create an account

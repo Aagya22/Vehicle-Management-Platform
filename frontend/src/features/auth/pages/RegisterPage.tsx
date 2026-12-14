@@ -1,6 +1,9 @@
 
-import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -22,7 +25,7 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
   const { register: registerUser, user, isAuthenticated, isLoading } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [serverError, setServerError] = useState('');
 
@@ -34,13 +37,11 @@ export default function RegisterPage() {
     resolver: zodResolver(registerSchema),
   });
 
-  if (isLoading) {
-    return <p className="p-6 text-center">Loading...</p>;
-  }
-
-  if (isAuthenticated && user) {
-    return <Navigate to={`/${user.role}/dashboard`} replace />;
-  }
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && user) {
+      router.replace(`/${user.role}/dashboard`);
+    }
+  }, [isLoading, isAuthenticated, user, router]);
 
   const onSubmit = async (data: RegisterFormData) => {
     setServerError('');
@@ -52,7 +53,7 @@ export default function RegisterPage() {
         password: data.password,
       });
 
-      navigate('/customer/dashboard', { replace: true });
+      router.replace('/customer/dashboard');
     } catch (error) {
       const axiosError = error as AxiosError<{ message?: string }>;
 
@@ -62,6 +63,10 @@ export default function RegisterPage() {
       );
     }
   };
+
+  if (isLoading || (isAuthenticated && user)) {
+    return <p className="p-6 text-center">Loading...</p>;
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-10">
@@ -76,25 +81,19 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div>
-            <label className="mb-2 block text-sm font-medium">
-              Full Name
-            </label>
+            <label className="mb-2 block text-sm font-medium">Full Name</label>
             <input
               {...register('fullName')}
               placeholder="Your full name"
               className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600"
             />
             {errors.fullName && (
-              <p className="mt-1 text-sm text-red-600">
-                {errors.fullName.message}
-              </p>
+              <p className="mt-1 text-sm text-red-600">{errors.fullName.message}</p>
             )}
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium">
-              Email Address
-            </label>
+            <label className="mb-2 block text-sm font-medium">Email Address</label>
             <input
               type="email"
               {...register('email')}
@@ -102,16 +101,12 @@ export default function RegisterPage() {
               className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600"
             />
             {errors.email && (
-              <p className="mt-1 text-sm text-red-600">
-                {errors.email.message}
-              </p>
+              <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
             )}
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium">
-              Password
-            </label>
+            <label className="mb-2 block text-sm font-medium">Password</label>
             <input
               type="password"
               {...register('password')}
@@ -119,16 +114,12 @@ export default function RegisterPage() {
               className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600"
             />
             {errors.password && (
-              <p className="mt-1 text-sm text-red-600">
-                {errors.password.message}
-              </p>
+              <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
             )}
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium">
-              Confirm Password
-            </label>
+            <label className="mb-2 block text-sm font-medium">Confirm Password</label>
             <input
               type="password"
               {...register('confirmPassword')}
@@ -136,9 +127,7 @@ export default function RegisterPage() {
               className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600"
             />
             {errors.confirmPassword && (
-              <p className="mt-1 text-sm text-red-600">
-                {errors.confirmPassword.message}
-              </p>
+              <p className="mt-1 text-sm text-red-600">{errors.confirmPassword.message}</p>
             )}
           </div>
 
@@ -159,10 +148,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-gray-600">
           Already have an account?{' '}
-          <Link
-            to="/login"
-            className="font-semibold text-blue-600 hover:underline"
-          >
+          <Link href="/login" className="font-semibold text-blue-600 hover:underline">
             Sign in
           </Link>
         </p>
