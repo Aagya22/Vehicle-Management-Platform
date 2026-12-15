@@ -1,4 +1,6 @@
+
 'use client';
+
 import {
   createContext,
   useCallback,
@@ -9,6 +11,7 @@ import {
 } from 'react';
 
 import { authService } from '../services/auth.services';
+import { tokenStorage } from '../../../shared/api/token';
 
 import type {
   AuthUser,
@@ -23,6 +26,7 @@ interface AuthContextType {
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
+  clearSession: () => void;
 }
 
 export const AuthContext = createContext<
@@ -89,6 +93,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, []);
 
+  const clearSession = useCallback(() => {
+    tokenStorage.clear();
+    setUser(null);
+  }, []);
+
   const value = useMemo(
     () => ({
       user,
@@ -97,8 +106,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       login,
       register,
       logout,
+      clearSession,
     }),
-    [user, isLoading, login, register, logout],
+    [user, isLoading, login, register, logout, clearSession],
   );
 
   return (
