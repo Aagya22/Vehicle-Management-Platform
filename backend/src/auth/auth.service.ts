@@ -286,10 +286,13 @@ export class AuthService {
           <p>If you did not request this, please ignore this email.</p>
         `,
       });
-    } catch {
-      throw new ServiceUnavailableException(
-        'Unable to send the password reset email. Please try again later.',
-      );
+    } catch (error) {
+    console.error('PASSWORD RESET EMAIL ERROR:', error);
+
+    throw new ServiceUnavailableException(
+      'Unable to send the password reset email. Please try again later.',
+     );
+
     }
 
     return { message };
