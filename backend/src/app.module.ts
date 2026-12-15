@@ -26,7 +26,6 @@ import { BookingModule } from './booking/booking.module.js';
     VehiclesModule,
     BookingModule,
   ],
-
   controllers: [AppController],
   providers: [AppService],
 })

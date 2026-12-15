@@ -1,4 +1,3 @@
-
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -9,9 +8,9 @@ import {
 } from 'typeorm';
 
 import type { Relation } from 'typeorm';
+
 import { RefreshToken } from '../../auth/entities/refresh-token.entity.js';
-import { Vehicle } from '../../vehicles/entities/vehicle.entity.js';
-import { Booking } from '../../booking/entities/booking.entity.js';
+import { UserRole } from '../enums/user-role.enum.js';
 
 @Entity('users')
 export class User {
@@ -27,6 +26,19 @@ export class User {
   @Column({ type: 'varchar' })
   passwordHash: string;
 
+  @Column({
+    type: 'enum',
+    enum: UserRole,
+    default: UserRole.CUSTOMER,
+  })
+  role: UserRole;
+
+  @Column({ type: 'varchar', nullable: true, select: false })
+  resetPasswordToken: string | null;
+
+  @Column({ type: 'timestamp', nullable: true, select: false })
+  resetPasswordExpires: Date | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
@@ -38,16 +50,4 @@ export class User {
     (refreshToken) => refreshToken.user,
   )
   refreshTokens: Relation<RefreshToken[]>;
-
-  @OneToMany(
-    () => Vehicle,
-    (vehicle) => vehicle.owner,
-  )
-  vehicles: Relation<Vehicle[]>;
-
-  @OneToMany(
-    () => Booking,
-    (booking) => booking.customer,
-  )
-  bookings: Relation<Booking[]>;
 }
