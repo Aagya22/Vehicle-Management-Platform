@@ -5,7 +5,11 @@ import {
   IsString,
   MaxLength,
   MinLength,
+  IsOptional,
+  IsIn,
 } from 'class-validator';
+
+import { UserRole } from '../../users/enums/user-role.enum.js';
 
 export class RegisterDto {
   @IsString()
@@ -21,4 +25,8 @@ export class RegisterDto {
   @MinLength(8)
   @MaxLength(72)
   password: string;
+
+  @IsOptional()
+  @IsIn([UserRole.CUSTOMER, UserRole.OWNER])
+  role?: UserRole;
 }

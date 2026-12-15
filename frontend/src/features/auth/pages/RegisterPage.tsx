@@ -16,6 +16,7 @@ const registerSchema = z.object({
   email: z.string().email('Enter a valid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters').max(72),
   confirmPassword: z.string().min(1, 'Please confirm your password'),
+  role: z.enum(['customer', 'owner']),
 }).refine((data) => data.password === data.confirmPassword, {
   message: 'Passwords do not match',
   path: ['confirmPassword'],
@@ -35,6 +36,9 @@ export default function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
+    defaultValues: {
+      role: 'customer',
+    },
   });
 
   useEffect(() => {
@@ -51,9 +55,10 @@ export default function RegisterPage() {
         fullName: data.fullName,
         email: data.email,
         password: data.password,
+        role: data.role,
       });
 
-      router.replace('/customer/dashboard');
+      router.replace(`/${data.role}/dashboard`);
     } catch (error) {
       const axiosError = error as AxiosError<{ message?: string }>;
 
@@ -128,6 +133,40 @@ export default function RegisterPage() {
             />
             {errors.confirmPassword && (
               <p className="mt-1 text-sm text-red-600">{errors.confirmPassword.message}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium">
+              Register As
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 p-4 hover:border-blue-600">
+                <input
+                  type="radio"
+                  value="customer"
+                  {...register('role')}
+                  className="accent-blue-700"
+                />
+                <span className="text-sm font-medium">Customer</span>
+              </label>
+
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 p-4 hover:border-blue-600">
+                <input
+                  type="radio"
+                  value="owner"
+                  {...register('role')}
+                  className="accent-blue-700"
+                />
+                <span className="text-sm font-medium">Owner</span>
+              </label>
+            </div>
+
+            {errors.role && (
+              <p className="mt-1 text-sm text-red-600">
+                Please select an account type.
+              </p>
             )}
           </div>
 

@@ -117,38 +117,38 @@ export class AuthService {
   }
 
   // Register
-  async register(registerDto: RegisterDto) {
-    const email = registerDto.email.trim().toLowerCase();
+  
+async register(registerDto: RegisterDto) {
+  const email = registerDto.email.trim().toLowerCase();
 
-    const existingUser = await this.usersService.findByEmail(email);
+  const existingUser = await this.usersService.findByEmail(email);
 
-    if (existingUser) {
-      throw new ConflictException('Email is already registered');
-    }
-
-    const passwordHash = await bcrypt.hash(registerDto.password, 12);
-
-    // Public registration is ALWAYS a customer.
-    // Never read a role from the request.
-    const user = await this.usersService.create({
-      fullName: registerDto.fullName.trim(),
-      email,
-      passwordHash,
-      role: UserRole.CUSTOMER,
-    });
-
-    const tokens = await this.generateTokens(user);
-
-    return {
-      message: 'Registration successful',
-      user: {
-        id: user.id,
-        fullName: user.fullName,
-        email: user.email,
-      },
-      ...tokens,
-    };
+  if (existingUser) {
+    throw new ConflictException('Email is already registered');
   }
+
+  const passwordHash = await bcrypt.hash(registerDto.password, 12);
+
+  const user = await this.usersService.create({
+    fullName: registerDto.fullName.trim(),
+    email,
+    passwordHash,
+    role: registerDto.role ?? UserRole.CUSTOMER,
+  });
+
+  const tokens = await this.generateTokens(user);
+
+  return {
+    message: 'Registration successful',
+    user: {
+      id: user.id,
+      fullName: user.fullName,
+      email: user.email,
+    },
+    ...tokens,
+  };
+}
+
 
   // Login
   async login(loginDto: LoginDto) {
