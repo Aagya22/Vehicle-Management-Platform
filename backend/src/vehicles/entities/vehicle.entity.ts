@@ -4,9 +4,15 @@ import {
     Column,
     CreateDateColumn,
     UpdateDateColumn,
-    OneToMany
+    OneToMany,
+    ManyToOne,
+    JoinColumn,
+    Index,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { VehicleImage } from './vehicle-image.entity.js';
+import { User } from '../../users/entities/user.entity.js';
+import { Booking } from '../../booking/entities/booking.entity.js';
 
 export enum VehicleType {
     CAR = 'CAR',
@@ -16,6 +22,12 @@ export enum VehicleType {
     BUS = 'BUS',
     TRUCK = 'TRUCK',
     PICKUP = 'PICKUP',
+}
+
+export enum VehicleStatus {
+    PENDING = 'PENDING',
+    APPROVED = 'APPROVED',
+    REJECTED = 'REJECTED',
 }
 
 @Entity('vehicles')
@@ -50,11 +62,42 @@ export class Vehicle {
     @Column({ type: 'decimal', precision: 12, scale: 2 })
     price: string;
 
+    @Column({
+        type: 'enum',
+        enum: VehicleStatus,
+        default: VehicleStatus.PENDING,
+    })
+    status: VehicleStatus;
+
+    @Column({ type: 'boolean', default: true })
+    isActive: boolean;
+
+    @ManyToOne(
+        () => User,
+        (user) => user.vehicles,
+        {
+            nullable: true,
+            onDelete: 'CASCADE',
+        },
+    )
+    @JoinColumn({ name: 'ownerId' })
+    owner: Relation<User> | null;
+
+    @Index('IDX_vehicles_ownerId')
+    @Column({ type: 'uuid', nullable: true })
+    ownerId: string | null;
+
     @OneToMany(
         () => VehicleImage,
         (vehicleImage) => vehicleImage.vehicle,
     )
     images: VehicleImage[];
+
+    @OneToMany(
+        () => Booking,
+        (booking) => booking.vehicle,
+    )
+    bookings: Relation<Booking[]>;
 
     @CreateDateColumn({ type: 'timestamptz' })
     createdAt: Date;

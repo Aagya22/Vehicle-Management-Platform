@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 
-export const VehicleImagesInterceptor = FilesInterceptor(
+export const vehicleImagesInterceptor = FilesInterceptor(
     'images',
     10,
     {

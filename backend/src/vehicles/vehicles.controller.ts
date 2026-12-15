@@ -1,38 +1,41 @@
-
 import {
     Controller,
     Get,
     Query,
     Post,
+    Patch,
+    Delete,
     Body,
+    Param,
     UploadedFiles,
     UseInterceptors,
+    UseGuards,
+    Req,
     BadRequestException,
+    UnauthorizedException,
+    ParseUUIDPipe,
 } from '@nestjs/common';
+import type { Request } from 'express';
 
-import {
-    ApiTags,
-    ApiOperation,
-    ApiOkResponse,
-    ApiCreatedResponse,
-    ApiBadRequestResponse,
-    ApiInternalServerErrorResponse,
-    ApiConsumes,
-    ApiBody,
-} from '@nestjs/swagger';
-
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { VehiclesService } from './vehicles.service.js';
 
-import { VehicleImagesInterceptor } from './interceptors/vehicle-images.interceptor.js';
+import { vehicleImagesInterceptor } from './interceptors/vehicle-images.interceptor.js';
 
 import { VehicleQueryDto } from './dto/request/vehicle-query.dto.js';
 import { CreateVehicleDto } from './dto/request/create-vehicle.dto.js';
-import { UploadVehicleDto } from './dto/request/upload-vehicle.dto.js';
+import { UpdateVehicleDto } from './dto/request/update-vehicle.dto.js';
 
-import { VehicleListResponseDto } from './dto/response/vehicle-list-response.dto.js';
-import { VehicleResponseDto } from './dto/response/vehicle-response.dto.js';
+interface AuthenticatedUser {
+    id?: string;
+    sub?: string;
+    email?: string;
+}
 
-@ApiTags('Vehicles')
+interface AuthenticatedRequest extends Request {
+    user?: AuthenticatedUser;
+}
+
 @Controller('vehicles')
 export class VehiclesController {
     constructor(
@@ -40,18 +43,6 @@ export class VehiclesController {
     ) { }
 
     @Get()
-    @ApiOperation({
-        summary: 'Get all vehicles',
-        description:
-            'Retrieve a paginated list of vehicles, including their images.',
-    })
-    @ApiOkResponse({
-        description: 'Vehicles retrieved successfully.',
-        type: VehicleListResponseDto,
-    })
-    @ApiInternalServerErrorResponse({
-        description: 'Internal server error.',
-    })
     findAll(@Query() query: VehicleQueryDto) {
         return this.vehiclesService.findAll(
             query.page,
@@ -59,30 +50,31 @@ export class VehiclesController {
         );
     }
 
+    @Get('my')
+    @UseGuards(JwtAuthGuard)
+    findMyVehicles(
+        @Req() req: AuthenticatedRequest,
+        @Query() query: VehicleQueryDto,
+    ) {
+        const ownerId = this.getAuthenticatedUserId(req);
+
+        return this.vehiclesService.findMyVehicles(
+            ownerId,
+            query.page,
+            query.limit,
+        );
+    }
+
+    @Get(':id')
+    findOne(@Param('id', ParseUUIDPipe) id: string) {
+        return this.vehiclesService.findOne(id);
+    }
+
     @Post()
-    @UseInterceptors(VehicleImagesInterceptor)
-    @ApiOperation({
-        summary: 'Create a vehicle',
-        description:
-            'Create a vehicle with multiple images. Images are uploaded to Cloudinary, and the first uploaded image becomes the primary image.',
-    })
-    @ApiConsumes('multipart/form-data')
-    @ApiBody({
-        type: UploadVehicleDto,
-    })
-    @ApiCreatedResponse({
-        description: 'Vehicle created successfully.',
-        type: VehicleResponseDto,
-    })
-    @ApiBadRequestResponse({
-        description:
-            'Invalid vehicle data or missing/invalid images.',
-    })
-    @ApiInternalServerErrorResponse({
-        description:
-            'Internal server error while creating the vehicle.',
-    })
+    @UseGuards(JwtAuthGuard)
+    @UseInterceptors(vehicleImagesInterceptor)
     create(
+        @Req() req: AuthenticatedRequest,
         @Body() createVehicleDto: CreateVehicleDto,
         @UploadedFiles() files: Express.Multer.File[],
     ) {
@@ -92,9 +84,49 @@ export class VehiclesController {
             );
         }
 
+        const ownerId = this.getAuthenticatedUserId(req);
+
         return this.vehiclesService.create(
             createVehicleDto,
             files,
+            ownerId,
         );
+    }
+
+    @Patch(':id')
+    @UseGuards(JwtAuthGuard)
+    update(
+        @Req() req: AuthenticatedRequest,
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() updateVehicleDto: UpdateVehicleDto,
+    ) {
+        const ownerId = this.getAuthenticatedUserId(req);
+
+        return this.vehiclesService.update(
+            id,
+            updateVehicleDto,
+            ownerId,
+        );
+    }
+
+    @Delete(':id')
+    @UseGuards(JwtAuthGuard)
+    deactivate(
+        @Req() req: AuthenticatedRequest,
+        @Param('id', ParseUUIDPipe) id: string,
+    ) {
+        const ownerId = this.getAuthenticatedUserId(req);
+
+        return this.vehiclesService.deactivate(id, ownerId);
+    }
+
+    private getAuthenticatedUserId(req: AuthenticatedRequest): string {
+        const userId = req.user?.id ?? req.user?.sub;
+
+        if (!userId) {
+            throw new UnauthorizedException('Authenticated user ID is missing');
+        }
+
+        return userId;
     }
 }
