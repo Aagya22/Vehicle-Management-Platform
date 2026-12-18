@@ -12,10 +12,12 @@ import { Repository } from 'typeorm';
 
 import { Vehicle, VehicleStatus } from './entities/vehicle.entity.js';
 import { VehicleImage } from './entities/vehicle-image.entity.js';
+import { UserRole } from '../users/enums/user-role.enum.js';
 
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { CreateVehicleDto } from './dto/request/create-vehicle.dto.js';
 import { UpdateVehicleDto } from './dto/request/update-vehicle.dto.js';
+import type { AdminVehicleQueryDto } from './dto/request/admin-vehicle-query.dto.js';
 
 import type { VehicleResponseDto } from './dto/response/vehicle-response.dto.js';
 import type { VehicleListResponseDto } from './dto/response/vehicle-list-response.dto.js';
@@ -61,6 +63,40 @@ export class VehiclesService {
                 page,
                 limit,
                 totalPages: Math.ceil(total / limit),
+            },
+        };
+    }
+
+    async findAllForAdmin(
+        query: AdminVehicleQueryDto,
+    ): Promise<VehicleListResponseDto> {
+        const [vehicles, total] = await this.vehicleRepository.findAndCount({
+            where: {
+                ...(query.status !== undefined ? { status: query.status } : {}),
+                ...(query.isActive !== undefined
+                    ? { isActive: query.isActive }
+                    : {}),
+            },
+            relations: {
+                images: true,
+            },
+            skip: (query.page - 1) * query.limit,
+            take: query.limit,
+            order: {
+                createdAt: 'DESC',
+                vehicleCode: 'ASC',
+            },
+        });
+
+        return {
+            data: vehicles.map((vehicle) =>
+                this.toVehicleResponse(vehicle),
+            ),
+            meta: {
+                total,
+                page: query.page,
+                limit: query.limit,
+                totalPages: Math.ceil(total / query.limit),
             },
         };
     }
@@ -192,7 +228,8 @@ export class VehiclesService {
     async update(
         id: string,
         updateVehicleDto: UpdateVehicleDto,
-        ownerId: string,
+        actorId: string,
+        actorRole?: UserRole,
     ): Promise<VehicleResponseDto> {
         const vehicle = await this.vehicleRepository.findOne({
             where: {
@@ -207,7 +244,10 @@ export class VehiclesService {
             throw new NotFoundException('Vehicle not found');
         }
 
-        if (!vehicle.ownerId || vehicle.ownerId !== ownerId) {
+        if (
+            actorRole !== UserRole.ADMIN &&
+            (!vehicle.ownerId || vehicle.ownerId !== actorId)
+        ) {
             throw new ForbiddenException(
                 'You do not have permission to update this vehicle',
             );
@@ -282,9 +322,9 @@ export class VehiclesService {
         return this.toVehicleResponse(updatedVehicle);
     }
 
-    async deactivate(
+    async updateStatus(
         id: string,
-        ownerId: string,
+        status: VehicleStatus,
     ): Promise<VehicleResponseDto> {
         const vehicle = await this.vehicleRepository.findOne({
             where: {
@@ -299,7 +339,49 @@ export class VehiclesService {
             throw new NotFoundException('Vehicle not found');
         }
 
-        if (!vehicle.ownerId || vehicle.ownerId !== ownerId) {
+        vehicle.status = status;
+        await this.vehicleRepository.save(vehicle);
+
+        const updatedVehicle = await this.vehicleRepository.findOne({
+            where: {
+                id: vehicle.id,
+            },
+            relations: {
+                images: true,
+            },
+        });
+
+        if (!updatedVehicle) {
+            throw new InternalServerErrorException(
+                'Vehicle status was updated but could not be retrieved',
+            );
+        }
+
+        return this.toVehicleResponse(updatedVehicle);
+    }
+
+    async deactivate(
+        id: string,
+        actorId: string,
+        actorRole?: UserRole,
+    ): Promise<VehicleResponseDto> {
+        const vehicle = await this.vehicleRepository.findOne({
+            where: {
+                id,
+            },
+            relations: {
+                images: true,
+            },
+        });
+
+        if (!vehicle) {
+            throw new NotFoundException('Vehicle not found');
+        }
+
+        if (
+            actorRole !== UserRole.ADMIN &&
+            (!vehicle.ownerId || vehicle.ownerId !== actorId)
+        ) {
             throw new ForbiddenException(
                 'You do not have permission to deactivate this vehicle',
             );

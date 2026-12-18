@@ -11,6 +11,8 @@ import type { Relation } from 'typeorm';
 
 import { RefreshToken } from '../../auth/entities/refresh-token.entity.js';
 import { UserRole } from '../enums/user-role.enum.js';
+import { Vehicle } from '../../vehicles/entities/vehicle.entity.js';
+import { Booking } from '../../booking/entities/booking.entity.js';
 
 @Entity('users')
 export class User {
@@ -50,4 +52,16 @@ export class User {
     (refreshToken) => refreshToken.user,
   )
   refreshTokens: Relation<RefreshToken[]>;
+
+  @OneToMany(
+    () => Vehicle,
+    (vehicle) => vehicle.owner,
+  )
+  vehicles: Relation<Vehicle[]>;
+
+  @OneToMany(
+    () => Booking,
+    (booking) => booking.customer,
+  )
+  bookings: Relation<Booking[]>;
 }

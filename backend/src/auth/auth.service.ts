@@ -145,6 +145,7 @@ export class AuthService {
         id: user.id,
         fullName: user.fullName,
         email: user.email,
+        role: user.role,
       },
       ...tokens,
     };
@@ -177,6 +178,7 @@ export class AuthService {
         id: user.id,
         fullName: user.fullName,
         email: user.email,
+        role: user.role,
       },
       ...tokens,
     };

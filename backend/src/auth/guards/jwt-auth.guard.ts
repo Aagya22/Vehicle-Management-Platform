@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 
 import { UserRole } from '../../users/enums/user-role.enum.js';
+import { UsersService } from '../../users/users.services.js';
 
 export interface JwtPayload {
   sub: string;
@@ -17,8 +18,15 @@ export interface JwtPayload {
   role?: UserRole;
 }
 
+export interface AuthenticatedUserPayload {
+  id: string;
+  sub: string;
+  email: string;
+  role: UserRole;
+}
+
 type AuthenticatedRequest = Request & {
-  user?: JwtPayload;
+  user?: AuthenticatedUserPayload;
 };
 
 @Injectable()
@@ -26,6 +34,7 @@ export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly usersService: UsersService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -41,8 +50,10 @@ export class JwtAuthGuard implements CanActivate {
 
     const token = authHeader.substring(7);
 
+    let payload: JwtPayload;
+
     try {
-      const payload = await this.jwtService.verifyAsync<JwtPayload>(
+      payload = await this.jwtService.verifyAsync<JwtPayload>(
         token,
         {
           secret: this.configService.getOrThrow<string>(
@@ -50,18 +61,29 @@ export class JwtAuthGuard implements CanActivate {
           ),
         },
       );
-
-      if (!payload.sub) {
-        throw new UnauthorizedException('Invalid access token');
-      }
-
-      request.user = payload;
-
-      return true;
     } catch {
       throw new UnauthorizedException(
         'Invalid or expired access token',
       );
     }
+
+    if (!payload.sub) {
+      throw new UnauthorizedException('Invalid access token');
+    }
+
+    const user = await this.usersService.findById(payload.sub);
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid or expired access token');
+    }
+
+    request.user = {
+      id: user.id,
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    };
+
+    return true;
   }
 }

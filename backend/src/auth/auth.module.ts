@@ -1,5 +1,5 @@
 
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
 
@@ -13,7 +13,7 @@ import { RefreshTokensRepository } from './repositories/refresh-token.repository
 
 @Module({
   imports: [
-    UsersModule,
+    forwardRef(() => UsersModule),
     TypeOrmModule.forFeature([RefreshToken]),
     JwtModule.register({}),
   ],
@@ -24,6 +24,12 @@ import { RefreshTokensRepository } from './repositories/refresh-token.repository
     JwtAuthGuard,
     RolesGuard,
   ],
-  exports: [AuthService, JwtAuthGuard, RolesGuard],
+  exports: [
+    AuthService,
+    JwtAuthGuard,
+    RolesGuard,
+    JwtModule,
+    forwardRef(() => UsersModule),
+  ],
 })
 export class AuthModule {}

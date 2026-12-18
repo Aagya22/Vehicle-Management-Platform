@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { User } from '../entities/user.entity.js';
+import { UserRole } from '../enums/user-role.enum.js';
 
 @Injectable()
 export class UsersRepository {
@@ -21,6 +22,21 @@ export class UsersRepository {
   async findById(id: string): Promise<User | null> {
     return this.repository.findOne({
       where: { id },
+    });
+  }
+
+  async findAllPaginated(
+    page: number,
+    limit: number,
+    role?: UserRole,
+  ): Promise<[User[], number]> {
+    return this.repository.findAndCount({
+      where: role !== undefined ? { role } : {},
+      skip: (page - 1) * limit,
+      take: limit,
+      order: {
+        createdAt: 'DESC',
+      },
     });
   }
 

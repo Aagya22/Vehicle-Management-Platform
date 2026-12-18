@@ -1,7 +1,5 @@
-
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { JwtModule } from '@nestjs/jwt';
 
 import { VehiclesController } from './vehicles.controller.js';
 import { VehiclesService } from './vehicles.service.js';
@@ -15,7 +13,6 @@ import { AuthModule } from '../auth/auth.module.js';
     TypeOrmModule.forFeature([Vehicle, VehicleImage]),
     CloudinaryModule,
     AuthModule,
-    JwtModule.register({}),
   ],
   controllers: [VehiclesController],
   providers: [VehiclesService],
