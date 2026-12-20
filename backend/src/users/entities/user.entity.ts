@@ -1,3 +1,4 @@
+
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -32,6 +33,12 @@ export class User {
     default: UserRole.CUSTOMER,
   })
   role: UserRole;
+
+  @Column({ type: 'varchar', nullable: true })
+  profilePictureUrl: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  profilePicturePublicId: string | null;
 
   @Column({ type: 'varchar', nullable: true, select: false })
   resetPasswordToken: string | null;
