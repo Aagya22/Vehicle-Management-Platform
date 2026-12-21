@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -8,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { AxiosError } from 'axios';
+import { LockKeyhole, ShieldCheck } from 'lucide-react';
 
 import { authService } from '../services/auth.services';
 import { useAuth } from '../hooks/useAuth';
@@ -37,7 +37,6 @@ export default function ChangePasswordPage() {
   const { clearSession } = useAuth();
 
   const [serverError, setServerError] = useState('');
-  const [success, setSuccess] = useState(false);
 
   const {
     register,
@@ -57,7 +56,6 @@ export default function ChangePasswordPage() {
       );
 
       clearSession();
-      setSuccess(true);
       router.replace('/login?passwordChanged=true');
     } catch (error) {
       const axiosError = error as AxiosError<{ message?: string }>;
@@ -70,108 +68,130 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-        <h1 className="mb-2 text-3xl font-bold text-gray-900">
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-slate-900">
           Change Password
-        </h1>
-
-        <p className="mb-8 text-gray-500">
-          Update your account password. You will need to sign in again
-          after changing it.
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Update your password to keep your account secure.
         </p>
+      </div>
 
-        {success ? (
-          <p className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
-            Your password has been changed successfully.
-          </p>
-        ) : (
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-200 px-6 py-5 sm:px-8">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+              <LockKeyhole size={21} />
+            </div>
             <div>
-              <label className="mb-2 block text-sm font-medium">
+              <h3 className="font-semibold text-slate-900">
+                Password Information
+              </h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Enter your current password and choose a new one.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 p-6 sm:p-8">
+          <div className="max-w-xl space-y-5">
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-700">
                 Current Password
               </label>
-
               <input
                 type="password"
                 {...register('currentPassword')}
                 autoComplete="current-password"
                 placeholder="Enter current password"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600"
+                className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-600 focus:ring-2 focus:ring-slate-100"
               />
-
               {errors.currentPassword && (
-                <p className="mt-1 text-sm text-red-600">
+                <p className="mt-1.5 text-sm text-red-600">
                   {errors.currentPassword.message}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium">
+              <label className="mb-2 block text-sm font-medium text-slate-700">
                 New Password
               </label>
-
               <input
                 type="password"
                 {...register('newPassword')}
                 autoComplete="new-password"
                 placeholder="Enter new password"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600"
+                className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-600 focus:ring-2 focus:ring-slate-100"
               />
-
               {errors.newPassword && (
-                <p className="mt-1 text-sm text-red-600">
+                <p className="mt-1.5 text-sm text-red-600">
                   {errors.newPassword.message}
                 </p>
               )}
+              <p className="mt-1.5 text-xs text-slate-400">
+                Use at least 8 characters.
+              </p>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium">
+              <label className="mb-2 block text-sm font-medium text-slate-700">
                 Confirm New Password
               </label>
-
               <input
                 type="password"
                 {...register('confirmPassword')}
                 autoComplete="new-password"
                 placeholder="Confirm new password"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600"
+                className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-slate-600 focus:ring-2 focus:ring-slate-100"
               />
-
               {errors.confirmPassword && (
-                <p className="mt-1 text-sm text-red-600">
+                <p className="mt-1.5 text-sm text-red-600">
                   {errors.confirmPassword.message}
                 </p>
               )}
             </div>
+          </div>
 
-            {serverError && (
-              <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
-                {serverError}
+          <div className="flex max-w-xl gap-3 rounded-lg border border-blue-100 bg-blue-50/60 p-4">
+            <ShieldCheck className="mt-0.5 shrink-0 text-blue-700" size={19} />
+            <div>
+              <p className="text-sm font-semibold text-slate-800">
+                Account security
               </p>
-            )}
+              <p className="mt-1 text-xs leading-5 text-slate-600">
+                You will be signed out after successfully changing your
+                password. You will need to log in again.
+              </p>
+            </div>
+          </div>
 
+          {serverError && (
+            <p className="max-w-xl rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {serverError}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-lg bg-blue-700 py-3 font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+              className="rounded-lg bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? 'Updating...' : 'Change Password'}
+              {isSubmitting ? 'Updating Password...' : 'Update Password'}
             </button>
-          </form>
-        )}
 
-        <p className="mt-6 text-center text-sm text-gray-600">
-          <Link
-            href="/login"
-            className="font-semibold text-blue-600 hover:underline"
-          >
-            Back to Login
-          </Link>
-        </p>
-      </div>
-    </main>
+            <Link
+              href="/profile"
+              className="rounded-lg border border-slate-300 px-6 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              Cancel
+            </Link>
+          </div>
+        </form>
+      </section>
+    </div>
   );
 }

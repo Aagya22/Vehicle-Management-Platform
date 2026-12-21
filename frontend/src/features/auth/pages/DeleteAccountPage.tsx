@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -8,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { AxiosError } from 'axios';
+import { AlertTriangle, ShieldAlert } from 'lucide-react';
 
 import { authService } from '../services/auth.services';
 import { useAuth } from '../hooks/useAuth';
@@ -39,9 +39,7 @@ export default function DeleteAccountPage() {
       'Are you sure you want to permanently delete your account? This action cannot be undone.',
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     try {
       await authService.deleteAccount(data.currentPassword);
@@ -59,62 +57,101 @@ export default function DeleteAccountPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-        <h1 className="mb-2 text-3xl font-bold text-red-700">
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-slate-900">
           Delete Account
-        </h1>
-
-        <p className="mb-6 text-gray-600">
-          Deleting your account is permanent. Your account and associated
-          information may no longer be recoverable.
-        </p>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-          <div>
-            <label className="mb-2 block text-sm font-medium">
-              Confirm Your Password
-            </label>
-
-            <input
-              type="password"
-              {...register('currentPassword')}
-              autoComplete="current-password"
-              placeholder="Enter your current password"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-red-600"
-            />
-
-            {errors.currentPassword && (
-              <p className="mt-1 text-sm text-red-600">
-                {errors.currentPassword.message}
-              </p>
-            )}
-          </div>
-
-          {serverError && (
-            <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
-              {serverError}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-lg bg-red-700 py-3 font-semibold text-white hover:bg-red-800 disabled:opacity-50"
-          >
-            {isSubmitting ? 'Deleting...' : 'Permanently Delete Account'}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm">
-          <Link
-            href="/"
-            className="font-semibold text-blue-600 hover:underline"
-          >
-            Cancel and Go Back
-          </Link>
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Manage the permanent removal of your account.
         </p>
       </div>
-    </main>
+
+      <section className="overflow-hidden rounded-xl border border-red-200 bg-white shadow-sm">
+        <div className="flex items-start gap-4 border-b border-red-100 bg-red-50/70 px-6 py-5 sm:px-8">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-700">
+            <AlertTriangle size={22} />
+          </div>
+          <div>
+            <h3 className="font-semibold text-red-900">
+              Permanently delete your account
+            </h3>
+            <p className="mt-1 text-sm leading-6 text-red-800">
+              This action is permanent. You will lose access to your account
+              and its associated information.
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-6 p-6 sm:p-8">
+          <div className="max-w-2xl">
+            <h4 className="text-sm font-semibold text-slate-800">
+              Before you continue
+            </h4>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Please make sure you understand the consequences before
+              deleting your account. This action cannot be reversed
+              through this page.
+            </p>
+          </div>
+
+          <div className="flex max-w-2xl gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <ShieldAlert className="mt-0.5 shrink-0 text-amber-700" size={20} />
+            <div>
+              <p className="text-sm font-semibold text-amber-900">
+                Password verification required
+              </p>
+              <p className="mt-1 text-xs leading-5 text-amber-800">
+                Enter your current password to confirm that you own this
+                account.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="max-w-xl space-y-5">
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-700">
+                Confirm Your Password
+              </label>
+              <input
+                type="password"
+                {...register('currentPassword')}
+                autoComplete="current-password"
+                placeholder="Enter your current password"
+                className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
+              />
+              {errors.currentPassword && (
+                <p className="mt-1.5 text-sm text-red-600">
+                  {errors.currentPassword.message}
+                </p>
+              )}
+            </div>
+
+            {serverError && (
+              <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {serverError}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="rounded-lg bg-red-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSubmitting ? 'Deleting Account...' : 'Permanently Delete Account'}
+              </button>
+
+              <Link
+                href="/profile"
+                className="rounded-lg border border-slate-300 px-6 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                Cancel
+              </Link>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
   );
 }
