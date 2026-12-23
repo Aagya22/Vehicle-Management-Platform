@@ -9,6 +9,7 @@ import { getDatabaseConfig } from './config/database.config.js';
 import { AuthModule } from './auth/auth.module.js';
 import { VehiclesModule } from './vehicles/vehicles.module.js';
 import { BookingModule } from './booking/booking.module.js';
+import { DocumentsModule } from './documents/documents.module.js';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { BookingModule } from './booking/booking.module.js';
     AuthModule,
     VehiclesModule,
     BookingModule,
+    DocumentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

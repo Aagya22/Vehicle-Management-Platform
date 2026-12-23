@@ -13,6 +13,7 @@ import { Booking } from './entities/booking.entity.js';
 import { BookingStatus } from './enums/booking-status.enum.js';
 import { Vehicle, VehicleStatus } from '../vehicles/entities/vehicle.entity.js';
 import { UserRole } from '../users/enums/user-role.enum.js';
+import { VerificationService } from '../documents/verification.service.js';
 
 import type { CreateBookingDto } from './dto/request/create-booking.dto.js';
 import type { CheckAvailabilityDto } from './dto/request/check-availability.dto.js';
@@ -44,6 +45,8 @@ export class BookingService {
         private readonly vehicleRepository: Repository<Vehicle>,
 
         private readonly dataSource: DataSource,
+
+        private readonly verificationService: VerificationService,
     ) { }
 
     async searchAvailableVehicles(
@@ -211,6 +214,8 @@ export class BookingService {
         createBookingDto: CreateBookingDto,
         customerId: string,
     ): Promise<BookingResponseDto> {
+        await this.verificationService.assertCustomerVerified(customerId);
+
         const { pickupDate, returnDate } = this.parseAndValidateDateRange(
             createBookingDto.pickupDateTime,
             createBookingDto.returnDateTime,

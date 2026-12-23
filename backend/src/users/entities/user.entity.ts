@@ -13,6 +13,7 @@ import { RefreshToken } from '../../auth/entities/refresh-token.entity.js';
 import { UserRole } from '../enums/user-role.enum.js';
 import { Vehicle } from '../../vehicles/entities/vehicle.entity.js';
 import { Booking } from '../../booking/entities/booking.entity.js';
+import { Document } from '../../documents/entities/document.entity.js';
 
 @Entity('users')
 export class User {
@@ -64,4 +65,16 @@ export class User {
     (booking) => booking.customer,
   )
   bookings: Relation<Booking[]>;
+
+  @OneToMany(
+    () => Document,
+    (document) => document.user,
+  )
+  documents: Relation<Document[]>;
+
+  @OneToMany(
+    () => Document,
+    (document) => document.reviewedBy,
+  )
+  reviewedDocuments: Relation<Document[]>;
 }

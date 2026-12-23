@@ -13,6 +13,7 @@ import type { Relation } from 'typeorm';
 import { VehicleImage } from './vehicle-image.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 import { Booking } from '../../booking/entities/booking.entity.js';
+import { Document } from '../../documents/entities/document.entity.js';
 
 export enum VehicleType {
     CAR = 'CAR',
@@ -107,6 +108,12 @@ export class Vehicle {
         (booking) => booking.vehicle,
     )
     bookings: Relation<Booking[]>;
+
+    @OneToMany(
+        () => Document,
+        (document) => document.vehicle,
+    )
+    documents: Relation<Document[]>;
 
     @CreateDateColumn({ type: 'timestamptz' })
     createdAt: Date;

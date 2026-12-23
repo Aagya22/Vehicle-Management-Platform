@@ -6,11 +6,13 @@ import { BookingService } from './booking.service.js';
 import { Booking } from './entities/booking.entity.js';
 import { Vehicle } from '../vehicles/entities/vehicle.entity.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { DocumentsModule } from '../documents/documents.module.js';
 
 @Module({
     imports: [
         TypeOrmModule.forFeature([Booking, Vehicle]),
         AuthModule,
+        DocumentsModule,
     ],
     controllers: [BookingController],
     providers: [BookingService],

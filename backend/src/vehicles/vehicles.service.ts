@@ -15,6 +15,7 @@ import { VehicleImage } from './entities/vehicle-image.entity.js';
 import { UserRole } from '../users/enums/user-role.enum.js';
 
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
+import { VerificationService } from '../documents/verification.service.js';
 import { CreateVehicleDto } from './dto/request/create-vehicle.dto.js';
 import { UpdateVehicleDto } from './dto/request/update-vehicle.dto.js';
 import type { AdminVehicleQueryDto } from './dto/request/admin-vehicle-query.dto.js';
@@ -32,6 +33,8 @@ export class VehiclesService {
         private readonly vehicleImageRepository: Repository<VehicleImage>,
 
         private readonly cloudinaryService: CloudinaryService,
+
+        private readonly verificationService: VerificationService,
     ) { }
 
     async findAll(
@@ -361,6 +364,12 @@ export class VehiclesService {
 
         if (!vehicle) {
             throw new NotFoundException('Vehicle not found');
+        }
+
+        if (status === VehicleStatus.APPROVED) {
+            await this.verificationService.assertVehicleReadyForPublicListing(
+                vehicle,
+            );
         }
 
         vehicle.status = status;
