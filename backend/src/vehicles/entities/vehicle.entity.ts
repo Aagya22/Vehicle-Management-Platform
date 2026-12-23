@@ -72,6 +72,15 @@ export class Vehicle {
     @Column({ type: 'boolean', default: true })
     isActive: boolean;
 
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    pickupAddress: string | null;
+
+    @Column({ type: 'double precision', nullable: true })
+    pickupLatitude: number | null;
+
+    @Column({ type: 'double precision', nullable: true })
+    pickupLongitude: number | null;
+
     @ManyToOne(
         () => User,
         (user) => user.vehicles,

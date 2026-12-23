@@ -13,6 +13,9 @@ export class VehicleResponseDto {
     price: string;
     status: VehicleStatus;
     isActive: boolean;
+    pickupAddress: string | null;
+    pickupLatitude: number | null;
+    pickupLongitude: number | null;
     ownerId: string | null;
     images: VehicleImageResponseDto[];
     createdAt: Date;

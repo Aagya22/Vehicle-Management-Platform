@@ -13,6 +13,12 @@ export class BookingResponseDto {
     customerId: string;
     pickupLocation: string;
     dropOffLocation: string;
+    pickupAddress: string | null;
+    pickupLatitude: number | null;
+    pickupLongitude: number | null;
+    dropoffAddress: string | null;
+    dropoffLatitude: number | null;
+    dropoffLongitude: number | null;
     pickupDateTime: Date;
     returnDateTime: Date;
     status: BookingStatus;

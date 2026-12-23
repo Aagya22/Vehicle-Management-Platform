@@ -63,6 +63,8 @@ export class BookingService {
             .andWhere('vehicle.status = :approvedStatus', {
                 approvedStatus: VehicleStatus.APPROVED,
             })
+            .andWhere('vehicle.pickupAddress IS NOT NULL')
+            .andWhere("TRIM(vehicle.pickupAddress) != ''")
             .andWhere('(vehicle.ownerId IS NULL OR vehicle.ownerId != :userId)', {
                 userId,
             });
@@ -158,6 +160,19 @@ export class BookingService {
             };
         }
 
+        if (!vehicle.pickupAddress || !vehicle.pickupAddress.trim()) {
+            return {
+                vehicleId: vehicle.id,
+                available: false,
+                reason: 'Vehicle pickup location is not configured',
+                dailyPrice: vehicle.price,
+                totalDays,
+                estimatedTotalPrice: totalPrice,
+                pickupDateTime: pickupDate,
+                returnDateTime: returnDate,
+            };
+        }
+
         if (vehicle.ownerId && vehicle.ownerId === userId) {
             return {
                 vehicleId: vehicle.id,
@@ -231,6 +246,12 @@ export class BookingService {
                     );
                 }
 
+                if (!vehicle.pickupAddress || !vehicle.pickupAddress.trim()) {
+                    throw new BadRequestException(
+                        'Vehicle pickup location is not configured',
+                    );
+                }
+
                 const hasOverlap = await this.hasOverlappingBooking(
                     manager,
                     vehicle.id,
@@ -250,11 +271,21 @@ export class BookingService {
                     returnDate,
                 );
 
+                const pickupAddress = vehicle.pickupAddress.trim();
+                const pickupLatitude = vehicle.pickupLatitude ?? null;
+                const pickupLongitude = vehicle.pickupLongitude ?? null;
+
                 const booking = manager.create(Booking, {
                     customerId,
                     vehicleId: vehicle.id,
-                    pickupLocation: createBookingDto.pickupLocation.trim(),
-                    dropOffLocation: createBookingDto.dropOffLocation.trim(),
+                    pickupLocation: pickupAddress,
+                    dropOffLocation: pickupAddress,
+                    pickupAddress,
+                    pickupLatitude,
+                    pickupLongitude,
+                    dropoffAddress: pickupAddress,
+                    dropoffLatitude: pickupLatitude,
+                    dropoffLongitude: pickupLongitude,
                     pickupDateTime: pickupDate,
                     returnDateTime: returnDate,
                     status: BookingStatus.PENDING,
@@ -716,6 +747,9 @@ export class BookingService {
             price: vehicle.price,
             status: vehicle.status,
             isActive: vehicle.isActive,
+            pickupAddress: vehicle.pickupAddress ?? null,
+            pickupLatitude: vehicle.pickupLatitude ?? null,
+            pickupLongitude: vehicle.pickupLongitude ?? null,
             ownerId: vehicle.ownerId,
             images: sortedImages.map((image) => ({
                 id: image.id,
@@ -736,6 +770,12 @@ export class BookingService {
             customerId: booking.customerId,
             pickupLocation: booking.pickupLocation,
             dropOffLocation: booking.dropOffLocation,
+            pickupAddress: booking.pickupAddress ?? booking.pickupLocation,
+            pickupLatitude: booking.pickupLatitude ?? null,
+            pickupLongitude: booking.pickupLongitude ?? null,
+            dropoffAddress: booking.dropoffAddress ?? booking.dropOffLocation,
+            dropoffLatitude: booking.dropoffLatitude ?? null,
+            dropoffLongitude: booking.dropoffLongitude ?? null,
             pickupDateTime: booking.pickupDateTime,
             returnDateTime: booking.returnDateTime,
             status: booking.status,

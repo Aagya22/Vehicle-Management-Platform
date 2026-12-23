@@ -58,6 +58,24 @@ export class Booking {
     @Column({ type: 'varchar', length: 255 })
     dropOffLocation: string;
 
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    pickupAddress: string | null;
+
+    @Column({ type: 'double precision', nullable: true })
+    pickupLatitude: number | null;
+
+    @Column({ type: 'double precision', nullable: true })
+    pickupLongitude: number | null;
+
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    dropoffAddress: string | null;
+
+    @Column({ type: 'double precision', nullable: true })
+    dropoffLatitude: number | null;
+
+    @Column({ type: 'double precision', nullable: true })
+    dropoffLongitude: number | null;
+
     @Column({ type: 'timestamptz' })
     pickupDateTime: Date;
 

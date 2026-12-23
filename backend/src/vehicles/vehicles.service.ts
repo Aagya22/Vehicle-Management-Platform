@@ -163,6 +163,10 @@ export class VehiclesService {
             );
         }
 
+        const pickupLatitude = createVehicleDto.pickupLatitude ?? null;
+        const pickupLongitude = createVehicleDto.pickupLongitude ?? null;
+        this.validateCoordinates(pickupLatitude, pickupLongitude);
+
         const existingVehicle = await this.vehicleRepository.findOne({
             where: {
                 vehicleCode: createVehicleDto.vehicleCode,
@@ -190,6 +194,9 @@ export class VehiclesService {
             price: createVehicleDto.price.toString(),
             status: VehicleStatus.PENDING,
             isActive: true,
+            pickupAddress: createVehicleDto.pickupAddress.trim(),
+            pickupLatitude,
+            pickupLongitude,
             ownerId,
         });
 
@@ -297,6 +304,23 @@ export class VehiclesService {
         if (updateVehicleDto.price !== undefined) {
             vehicle.price = updateVehicleDto.price.toString();
         }
+
+        if (updateVehicleDto.pickupAddress !== undefined) {
+            vehicle.pickupAddress = updateVehicleDto.pickupAddress.trim();
+        }
+
+        if (updateVehicleDto.pickupLatitude !== undefined) {
+            vehicle.pickupLatitude = updateVehicleDto.pickupLatitude;
+        }
+
+        if (updateVehicleDto.pickupLongitude !== undefined) {
+            vehicle.pickupLongitude = updateVehicleDto.pickupLongitude;
+        }
+
+        this.validateCoordinates(
+            vehicle.pickupLatitude ?? null,
+            vehicle.pickupLongitude ?? null,
+        );
 
         if (updateVehicleDto.isActive !== undefined) {
             vehicle.isActive = updateVehicleDto.isActive;
@@ -408,6 +432,17 @@ export class VehiclesService {
         return this.toVehicleResponse(deactivatedVehicle);
     }
 
+    private validateCoordinates(
+        latitude: number | null,
+        longitude: number | null,
+    ): void {
+        if ((latitude === null) !== (longitude === null)) {
+            throw new BadRequestException(
+                'Both pickupLatitude and pickupLongitude must be provided together',
+            );
+        }
+    }
+
     private toVehicleResponse(
         vehicle: Vehicle,
     ): VehicleResponseDto {
@@ -427,6 +462,9 @@ export class VehiclesService {
             price: vehicle.price,
             status: vehicle.status,
             isActive: vehicle.isActive,
+            pickupAddress: vehicle.pickupAddress ?? null,
+            pickupLatitude: vehicle.pickupLatitude ?? null,
+            pickupLongitude: vehicle.pickupLongitude ?? null,
             ownerId: vehicle.ownerId,
             images: sortedImages.map((image) => ({
                 id: image.id,

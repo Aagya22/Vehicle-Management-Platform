@@ -4,9 +4,7 @@ import {
     IsEnum,
     IsInt,
     IsOptional,
-    IsString,
     Max,
-    MaxLength,
     Min,
 } from 'class-validator';
 
@@ -16,16 +14,6 @@ export class SearchAvailableVehiclesDto {
     @IsOptional()
     @IsEnum(VehicleType)
     vehicleType?: VehicleType;
-
-    @IsOptional()
-    @IsString()
-    @MaxLength(255)
-    pickupLocation?: string;
-
-    @IsOptional()
-    @IsString()
-    @MaxLength(255)
-    dropOffLocation?: string;
 
     @IsDateString()
     pickupDateTime: string;
