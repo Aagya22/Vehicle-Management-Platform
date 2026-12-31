@@ -14,6 +14,8 @@ import { BookingStatus } from './enums/booking-status.enum.js';
 import { Vehicle, VehicleStatus } from '../vehicles/entities/vehicle.entity.js';
 import { UserRole } from '../users/enums/user-role.enum.js';
 import { VerificationService } from '../documents/verification.service.js';
+import { ReviewsService } from '../reviews/reviews.service.js';
+import type { VehicleRatingSummary } from '../reviews/reviews.service.js';
 
 import type { CreateBookingDto } from './dto/request/create-booking.dto.js';
 import type { CheckAvailabilityDto } from './dto/request/check-availability.dto.js';
@@ -48,6 +50,8 @@ export class BookingService {
         private readonly dataSource: DataSource,
 
         private readonly verificationService: VerificationService,
+
+        private readonly reviewsService: ReviewsService,
     ) { }
 
     async searchAvailableVehicles(
@@ -100,6 +104,10 @@ export class BookingService {
             .take(query.limit);
 
         const [vehicles, total] = await qb.getManyAndCount();
+        const ratingSummaries =
+            await this.reviewsService.getVehicleRatingSummaries(
+                vehicles.map((vehicle) => vehicle.id),
+            );
 
         return {
             data: vehicles.map((vehicle) => {
@@ -110,7 +118,10 @@ export class BookingService {
                 );
 
                 return {
-                    vehicle: this.toVehicleResponse(vehicle),
+                    vehicle: this.toVehicleResponse(
+                        vehicle,
+                        ratingSummaries.get(vehicle.id),
+                    ),
                     dailyPrice: vehicle.price,
                     totalDays,
                     estimatedTotalPrice: totalPrice,
@@ -330,7 +341,7 @@ export class BookingService {
         });
 
         return {
-            data: bookings.map((booking) => this.toBookingResponse(booking)),
+            data: await this.toBookingResponses(bookings),
             meta: {
                 total,
                 page: query.page,
@@ -363,7 +374,7 @@ export class BookingService {
         });
 
         return {
-            data: bookings.map((booking) => this.toBookingResponse(booking)),
+            data: await this.toBookingResponses(bookings),
             meta: {
                 total,
                 page: query.page,
@@ -398,7 +409,7 @@ export class BookingService {
             );
         }
 
-        return this.toBookingResponse(booking);
+        return (await this.toBookingResponses([booking]))[0];
     }
 
     async findOwnerBookings(
@@ -426,7 +437,7 @@ export class BookingService {
         });
 
         return {
-            data: bookings.map((booking) => this.toBookingResponse(booking)),
+            data: await this.toBookingResponses(bookings),
             meta: {
                 total,
                 page: query.page,
@@ -464,7 +475,7 @@ export class BookingService {
             );
         }
 
-        return this.toBookingResponse(booking);
+        return (await this.toBookingResponses([booking]))[0];
     }
 
     async cancelBooking(
@@ -755,10 +766,29 @@ export class BookingService {
             );
         }
 
-        return this.toBookingResponse(booking);
+        return (await this.toBookingResponses([booking]))[0];
     }
 
-    private toVehicleResponse(vehicle: Vehicle): VehicleResponseDto {
+    private async toBookingResponses(
+        bookings: Booking[],
+    ): Promise<BookingResponseDto[]> {
+        const ratingSummaries =
+            await this.reviewsService.getVehicleRatingSummaries(
+                bookings.map((booking) => booking.vehicleId),
+            );
+
+        return bookings.map((booking) =>
+            this.toBookingResponse(
+                booking,
+                ratingSummaries.get(booking.vehicleId),
+            ),
+        );
+    }
+
+    private toVehicleResponse(
+        vehicle: Vehicle,
+        ratingSummary?: VehicleRatingSummary,
+    ): VehicleResponseDto {
         const sortedImages = [...(vehicle.images ?? [])].sort(
             (a, b) => a.displayOrder - b.displayOrder,
         );
@@ -773,6 +803,8 @@ export class BookingService {
             year: vehicle.year,
             description: vehicle.description,
             price: vehicle.price,
+            averageRating: ratingSummary?.averageRating ?? null,
+            reviewCount: ratingSummary?.reviewCount ?? 0,
             status: vehicle.status,
             isActive: vehicle.isActive,
             pickupAddress: vehicle.pickupAddress ?? null,
@@ -791,7 +823,10 @@ export class BookingService {
         };
     }
 
-    private toBookingResponse(booking: Booking): BookingResponseDto {
+    private toBookingResponse(
+        booking: Booking,
+        ratingSummary?: VehicleRatingSummary,
+    ): BookingResponseDto {
         return {
             id: booking.id,
             vehicleId: booking.vehicleId,
@@ -810,7 +845,7 @@ export class BookingService {
             dailyPriceSnapshot: booking.dailyPriceSnapshot,
             totalDays: booking.totalDays,
             totalPrice: booking.totalPrice,
-            vehicle: this.toVehicleResponse(booking.vehicle),
+            vehicle: this.toVehicleResponse(booking.vehicle, ratingSummary),
             ...(booking.customer
                 ? {
                       customer: {

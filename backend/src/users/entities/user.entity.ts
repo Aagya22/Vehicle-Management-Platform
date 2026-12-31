@@ -15,6 +15,7 @@ import { UserRole } from '../enums/user-role.enum.js';
 import { Vehicle } from '../../vehicles/entities/vehicle.entity.js';
 import { Booking } from '../../booking/entities/booking.entity.js';
 import { Document } from '../../documents/entities/document.entity.js';
+import { Review } from '../../reviews/entities/review.entity.js';
 
 @Entity('users')
 export class User {
@@ -84,4 +85,10 @@ export class User {
         (document) => document.reviewedBy,
     )
     reviewedDocuments: Relation<Document[]>;
+
+    @OneToMany(
+        () => Review,
+        (review) => review.customer,
+    )
+    reviews: Relation<Review[]>;
 }

@@ -58,6 +58,19 @@ export class VehicleResponseDto {
     price: string;
 
     @ApiProperty({
+        example: 4.5,
+        nullable: true,
+        description: 'Average rating from visible reviews, rounded to two decimals',
+    })
+    averageRating: number | null;
+
+    @ApiProperty({
+        example: 12,
+        description: 'Number of visible reviews',
+    })
+    reviewCount: number;
+
+    @ApiProperty({
         enum: VehicleStatus,
         example: VehicleStatus.APPROVED,
     })

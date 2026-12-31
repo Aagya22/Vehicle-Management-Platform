@@ -5,6 +5,7 @@ import {
     CreateDateColumn,
     UpdateDateColumn,
     ManyToOne,
+    OneToOne,
     JoinColumn,
     Index,
     Check,
@@ -13,6 +14,7 @@ import type { Relation } from 'typeorm';
 import { User } from '../../users/entities/user.entity.js';
 import { Vehicle } from '../../vehicles/entities/vehicle.entity.js';
 import { BookingStatus } from '../enums/booking-status.enum.js';
+import { Review } from '../../reviews/entities/review.entity.js';
 
 @Entity('bookings')
 @Check('CHK_bookings_date_range', '"pickupDateTime" < "returnDateTime"')
@@ -51,6 +53,12 @@ export class Booking {
     @Index('IDX_bookings_vehicleId')
     @Column({ type: 'uuid' })
     vehicleId: string;
+
+    @OneToOne(
+        () => Review,
+        (review) => review.booking,
+    )
+    review: Relation<Review | null>;
 
     @Column({ type: 'varchar', length: 255 })
     pickupLocation: string;

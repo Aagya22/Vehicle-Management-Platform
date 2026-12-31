@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { VehiclesModule } from './vehicles/vehicles.module.js';
 import { BookingModule } from './booking/booking.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
 
 @Module({
     imports: [
@@ -28,6 +29,7 @@ import { DocumentsModule } from './documents/documents.module.js';
         VehiclesModule,
         BookingModule,
         DocumentsModule,
+        ReviewsModule,
     ],
     controllers: [AppController],
     providers: [AppService],

@@ -13,6 +13,8 @@ import { VehicleImage } from './entities/vehicle-image.entity.js';
 
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { CreateVehicleDto } from './dto/request/create-vehicle.dto.js';
+import { ReviewsService } from '../reviews/reviews.service.js';
+import type { VehicleRatingSummary } from '../reviews/reviews.service.js';
 
 import type { VehicleResponseDto } from './dto/response/vehicle-response.dto.js';
 import type { VehicleListResponseDto } from './dto/response/vehicle-list-response.dto.js';
@@ -27,6 +29,8 @@ export class VehiclesService {
         private readonly vehicleImageRepository: Repository<VehicleImage>,
 
         private readonly cloudinaryService: CloudinaryService,
+
+        private readonly reviewsService: ReviewsService,
     ) {}
 
     async findAll(
@@ -44,10 +48,17 @@ export class VehiclesService {
                 vehicleCode: 'ASC',
             },
         });
+        const ratingSummaries =
+            await this.reviewsService.getVehicleRatingSummaries(
+                vehicles.map((vehicle) => vehicle.id),
+            );
 
         return {
             data: vehicles.map((vehicle) =>
-                this.toVehicleResponse(vehicle),
+                this.toVehicleResponse(
+                    vehicle,
+                    ratingSummaries.get(vehicle.id),
+                ),
             ),
             meta: {
                 total,
@@ -113,6 +124,7 @@ export class VehiclesService {
 
     private toVehicleResponse(
         vehicle: Vehicle,
+        ratingSummary?: VehicleRatingSummary,
     ): VehicleResponseDto {
         return {
             id: vehicle.id,
@@ -124,6 +136,8 @@ export class VehiclesService {
             year: vehicle.year,
             description: vehicle.description,
             price: vehicle.price,
+            averageRating: ratingSummary?.averageRating ?? null,
+            reviewCount: ratingSummary?.reviewCount ?? 0,
 
             status: vehicle.status,
             isActive: vehicle.isActive,
