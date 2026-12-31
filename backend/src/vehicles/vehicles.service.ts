@@ -27,7 +27,7 @@ export class VehiclesService {
         private readonly vehicleImageRepository: Repository<VehicleImage>,
 
         private readonly cloudinaryService: CloudinaryService,
-    ) { }
+    ) {}
 
     async findAll(
         page: number,
@@ -125,7 +125,14 @@ export class VehiclesService {
             description: vehicle.description,
             price: vehicle.price,
 
-            images: vehicle.images.map((image) => ({
+            status: vehicle.status,
+            isActive: vehicle.isActive,
+            pickupAddress: vehicle.pickupAddress ?? null,
+            pickupLatitude: vehicle.pickupLatitude ?? null,
+            pickupLongitude: vehicle.pickupLongitude ?? null,
+            ownerId: vehicle.ownerId ?? null,
+
+            images: (vehicle.images ?? []).map((image) => ({
                 id: image.id,
                 imageUrl: image.imageUrl,
                 isPrimary: image.isPrimary,

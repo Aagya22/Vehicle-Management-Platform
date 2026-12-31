@@ -1,6 +1,11 @@
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { VehicleType } from '../../entities/vehicle.entity.js';
+import {
+    VehicleType,
+    VehicleStatus,
+} from '../../entities/vehicle.entity.js';
+
 import { VehicleImageResponseDto } from './vehicle-image-response.dto.js';
 
 export class VehicleResponseDto {
@@ -51,6 +56,41 @@ export class VehicleResponseDto {
         description: 'Vehicle price represented as a decimal string',
     })
     price: string;
+
+    @ApiProperty({
+        enum: VehicleStatus,
+        example: VehicleStatus.APPROVED,
+    })
+    status: VehicleStatus;
+
+    @ApiProperty({
+        example: true,
+    })
+    isActive: boolean;
+
+    @ApiPropertyOptional({
+        example: 'Kathmandu, Nepal',
+        nullable: true,
+    })
+    pickupAddress: string | null;
+
+    @ApiPropertyOptional({
+        example: 27.7172,
+        nullable: true,
+    })
+    pickupLatitude: number | null;
+
+    @ApiPropertyOptional({
+        example: 85.3240,
+        nullable: true,
+    })
+    pickupLongitude: number | null;
+
+    @ApiPropertyOptional({
+        example: '550e8400-e29b-41d4-a716-446655440000',
+        nullable: true,
+    })
+    ownerId: string | null;
 
     @ApiProperty({
         type: () => [VehicleImageResponseDto],

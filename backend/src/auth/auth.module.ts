@@ -1,4 +1,3 @@
-
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
@@ -15,25 +14,26 @@ import { RolesGuard } from './guards/roles.guard.js';
 import { RefreshTokensRepository } from './repositories/refresh-token.repository.js';
 
 @Module({
-  imports: [
-    UsersModule,
-    TypeOrmModule.forFeature([RefreshToken]),
-    JwtModule.register({}),
-  ],
-  controllers: [
-    AuthController,
-    UsersController,
-  ],
-  providers: [
-    AuthService,
-    RefreshTokensRepository,
-    JwtAuthGuard,
-    RolesGuard,
-  ],
-  exports: [
-    AuthService,
-    JwtAuthGuard,
-    RolesGuard,
-  ],
+    imports: [
+        UsersModule,
+        TypeOrmModule.forFeature([RefreshToken]),
+        JwtModule.register({}),
+    ],
+    controllers: [
+        AuthController,
+        UsersController,
+    ],
+    providers: [
+        AuthService,
+        RefreshTokensRepository,
+        JwtAuthGuard,
+        RolesGuard,
+    ],
+    exports: [
+        AuthService,
+        JwtAuthGuard,
+        RolesGuard,
+        JwtModule,
+    ],
 })
 export class AuthModule {}

@@ -1,12 +1,22 @@
+
 import {
     Entity,
     PrimaryGeneratedColumn,
     Column,
     CreateDateColumn,
     UpdateDateColumn,
-    OneToMany
+    OneToMany,
+    ManyToOne,
+    JoinColumn,
+    Index,
 } from 'typeorm';
+
+import type { Relation } from 'typeorm';
+
 import { VehicleImage } from './vehicle-image.entity.js';
+import { User } from '../../users/entities/user.entity.js';
+import { Booking } from '../../booking/entities/booking.entity.js';
+import { Document } from '../../documents/entities/document.entity.js';
 
 export enum VehicleType {
     CAR = 'CAR',
@@ -16,6 +26,12 @@ export enum VehicleType {
     BUS = 'BUS',
     TRUCK = 'TRUCK',
     PICKUP = 'PICKUP',
+}
+
+export enum VehicleStatus {
+    PENDING = 'PENDING',
+    APPROVED = 'APPROVED',
+    REJECTED = 'REJECTED',
 }
 
 @Entity('vehicles')
@@ -50,11 +66,57 @@ export class Vehicle {
     @Column({ type: 'decimal', precision: 12, scale: 2 })
     price: string;
 
+    @Column({
+        type: 'enum',
+        enum: VehicleStatus,
+        default: VehicleStatus.PENDING,
+    })
+    status: VehicleStatus;
+
+    @Column({ type: 'boolean', default: true })
+    isActive: boolean;
+
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    pickupAddress: string | null;
+
+    @Column({ type: 'double precision', nullable: true })
+    pickupLatitude: number | null;
+
+    @Column({ type: 'double precision', nullable: true })
+    pickupLongitude: number | null;
+
+    @ManyToOne(
+        () => User,
+        (user) => user.vehicles,
+        {
+            nullable: true,
+            onDelete: 'CASCADE',
+        },
+    )
+    @JoinColumn({ name: 'ownerId' })
+    owner: Relation<User> | null;
+
+    @Index('IDX_vehicles_ownerId')
+    @Column({ type: 'uuid', nullable: true })
+    ownerId: string | null;
+
     @OneToMany(
         () => VehicleImage,
         (vehicleImage) => vehicleImage.vehicle,
     )
     images: VehicleImage[];
+
+    @OneToMany(
+        () => Booking,
+        (booking) => booking.vehicle,
+    )
+    bookings: Relation<Booking[]>;
+
+    @OneToMany(
+        () => Document,
+        (document) => document.vehicle,
+    )
+    documents: Relation<Document[]>;
 
     @CreateDateColumn({ type: 'timestamptz' })
     createdAt: Date;
